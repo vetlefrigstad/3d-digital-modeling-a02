@@ -60,7 +60,7 @@ In CloudCompare, open the LAS file and colour by `trunk_id`. The CSV next to it 
 
 ## Parameters
 
-`configs/default.yml` is the final set. `configs/experiments/` stores one file per experiment run.
+`configs/default.yml` is the configuration the pipeline runs. `scripts/run_experiments.py` writes one YAML file per run under `configs/experiments/`.
 
 | Step | What is varied | Role |
 | --- | --- | --- |
@@ -91,9 +91,9 @@ Experiments, all on the same subset:
 
 Legacy mode slices raw z, keeps the lower slices only, requires the original point counts (200 / 500 / 50), scores by mean residual, and gives every trunk the same z range. It is there so the effect of those choices can be shown. It is not the method used for the ten trees.
 
-## Results on the Assignment 1 tile
+## Outputs
 
-Subset E 569080–569280, N 7034200–7034400. The search uses class 1 and class 8. Final parameters from experiments E1–E4: slice thickness 0.5 m, RANSAC threshold 0.20 m, 1000 iterations, DBSCAN eps 0.30 m. That run keeps 60 trunks. Ten of them are reported in `results/trees_10.csv`. The legacy point-count thresholds find no trunks in this airborne cloud. Numbers, the class 8 versus class 1+8 comparison, and the figure list are in `results/results_summary.md`.
+`results/`, `figures/` and `configs/experiments/` are produced by the commands above. They are git-ignored. A fresh clone contains the program and this documentation; run `main.py` and `scripts/run_experiments.py` to recreate the tables and figures.
 
 ## Credits
 
