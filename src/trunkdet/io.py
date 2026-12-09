@@ -161,6 +161,23 @@ def _scalar(value) -> float:
     return float(np.asarray(value).reshape(-1)[0])
 
 
+def class_values(value) -> list[int]:
+    """Accept one class id or a list. Order is kept, duplicates are dropped."""
+    raw = value if isinstance(value, (list, tuple)) else [value]
+    values: list[int] = []
+    for item in raw:
+        code = int(item)
+        if code not in values:
+            values.append(code)
+    if not values:
+        raise ValueError("tree_value must contain at least one class id")
+    return values
+
+
+def _label_mask(labels: np.ndarray, value) -> np.ndarray:
+    return np.isin(labels, np.array(class_values(value), dtype=labels.dtype))
+
+
 def cache_matches(cache_path, cfg, bbox) -> bool:
     if not cache_path.is_file():
         return False
@@ -169,7 +186,12 @@ def cache_matches(cache_path, cfg, bbox) -> bool:
         same_box = np.allclose(stored, bbox, rtol=0, atol=1e-6)
         same_grid = abs(_scalar(data["grid_size"]) - float(cfg["ground"]["grid_size"])) < 1e-9
         same_file = str(np.asarray(data["las_path"]).reshape(-1)[0]) == str(resolve(cfg["data"]["las_path"]))
-    return bool(same_box and same_grid and same_file)
+        if "tree_values" not in data.files:
+            return False
+        stored_classes = np.sort(np.asarray(data["tree_values"]).reshape(-1).astype(int))
+        wanted = np.sort(np.array(class_values(cfg["data"]["tree_value"]), dtype=int))
+        same_classes = np.array_equal(stored_classes, wanted)
+    return bool(same_box and same_grid and same_file and same_classes)
 
 
 def save_cache(path, cloud: TreeCloud, cfg, bbox, info: dict) -> None:
@@ -188,6 +210,7 @@ def save_cache(path, cloud: TreeCloud, cfg, bbox, info: dict) -> None:
         bbox=np.array(bbox, dtype=np.float64),
         las_path=np.array(str(resolve(cfg["data"]["las_path"]))),
         n_tile=np.array([info["n_points"]], dtype=np.int64),
+        tree_values=np.array(class_values(cfg["data"]["tree_value"]), dtype=np.int16),
     )
     log.info("Cached %d tree points to %s", cloud.x.size, path)
 
@@ -208,7 +231,12 @@ def load_cache(path) -> tuple[TreeCloud, dict]:
             np.array(data["tree_h"]),
             dtm,
         )
-        info = {"cache": str(path), "n_tile": int(_scalar(data["n_tile"])), "from_cache": True}
+        info = {
+            "cache": str(path),
+            "n_tile": int(_scalar(data["n_tile"])),
+            "from_cache": True,
+            "n_tree_subset": int(cloud.x.size),
+        }
     log.info("Loaded cached subset with %d tree points", cloud.x.size)
     return cloud, info
 
@@ -234,12 +262,12 @@ def load_subset(cfg: dict) -> tuple[TreeCloud, dict]:
 
     raw = read_las(cfg["data"]["las_path"])
     labels = raw["labels"]
-    tree_value = int(cfg["data"]["tree_value"])
+    tree_value = class_values(cfg["data"]["tree_value"])
     ground_value = int(cfg["data"]["ground_value"])
-    trees = labels == tree_value
+    trees = _label_mask(labels, tree_value)
     ground = labels == ground_value
     if not np.any(trees):
-        raise RuntimeError(f"No points with {cfg['data']['tree_field']} == {tree_value}")
+        raise RuntimeError(f"No points with {cfg['data']['tree_field']} in {tree_value}")
     if not np.any(ground):
         raise RuntimeError(f"No points with {cfg['data']['ground_field']} == {ground_value}")
 
@@ -274,7 +302,7 @@ def preview_for_subset(cfg: dict):
     """Read the whole tile and rank candidate bboxes. Used once, before the bbox is fixed."""
     raw = read_las(cfg["data"]["las_path"])
     labels = raw["labels"]
-    trees = labels == int(cfg["data"]["tree_value"])
+    trees = _label_mask(labels, cfg["data"]["tree_value"])
     ground = labels == int(cfg["data"]["ground_value"])
     grid = float(cfg["ground"]["grid_size"])
     # A 2 m grid is enough to rank windows and keeps the one-off preview fast.

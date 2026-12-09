@@ -7,10 +7,10 @@ Dette dokumentet samler tallene rapporten trenger. Koden og figurene ligger i de
 - Flis: `32-1-510-215-63.las` fra oppgave 1 (ALS, Trondheim, UTM 32N).
 - Punkter i flisen: 21636394.
 - Klasser fra oppgave 1, extra-bytes-feltet `class`: 1 lav vegetasjon, 2 terreng, 5 bygning, 8 tre.
-- Inngang til stammefunnet: `class == 8`. Terreng til DTM: `class == 2`.
+- Inngang til stammefunnet: `class` i {1, 8}. Terreng til DTM: `class == 2`. Klasse 1 er vegetasjon 0–2 m over bakken (ASPRS 3 i originalen). `h_min` = 0.5 m holder plenen ute.
 - Bygninger er allerede skilt ut, så vegger gir ikke sirkler.
 - Utsnitt (E min, E max, N min, N max): 569080, 569280, 7034200, 7034400.
-- Tre-punkter i utsnittet: 416674.
+- Tre-punkter i utsnittet: 515103.
 
 Terrengfilteret er klassifiseringen fra oppgave 1. Høyde over bakken er `h = z − DTM(x, y)`, der DTM er laveste bakkepunkt i ruter på 1.0 m. Tomme ruter får høyden fra nærmeste fylte rute. Cloth Simulation Filter kjøres ikke på nytt i denne pipelinen. Parametre som kan oppgis for CSF i CloudCompare, hvis det beskrives fra oppgave 1, er scene type, cloth resolution, iterations og classification threshold.
 
@@ -25,11 +25,11 @@ Modus: `modified`.
 | Parameter | Verdi | Begrunnelse |
 | --- | --- | --- |
 | Høydeintervall | 0.5–4.0 m | Under krona, over den laveste vegetasjonen og biler. |
-| Snittykkelse delta_h | 0.3 m | E1: 0,3 m ga flest stammer (57) med troverdig median diameter. 1,0 m ga 10. |
-| DBSCAN eps / min_samples | 0.3 m / 4 | E4: 0,15 m ga små sirkler og færre stammer, 0,50 m ga median diameter over 0,80 m. 0,30 m ble beholdt. |
+| Snittykkelse delta_h | 0.5 m | E1: 0,3 m ga 97 stammer, men median diameter 0,82 m. 0,5 m ga 54 stammer og median 0,72 m. 1,0 m ga 25 stammer og median 0,87 m. |
+| DBSCAN eps / min_samples | 0.3 m / 4 | E4: 0,15 m ga 30 stammer og median 0,39 m. 0,30 m ga 60 stammer og median 0,75 m. 0,50 m ga median 0,96 m. |
 | Min. punkter i klynge | 8 | Originalen krevde 200, som er tilpasset tett TLS. |
-| RANSAC iterasjoner | 200 | E3: 200 iterasjoner. 1000 endret tallet med én stamme og løftet median diameter over 0,80 m. |
-| RANSAC terskel | 0.2 m | E2: 0,20 m ga flest stammer innenfor diametergrensen. Inlier-andelen blir høy, og de andre filtrene siler. |
+| RANSAC iterasjoner | 1000 | E3: 50 iterasjoner ga median diameter 0,82 m. 200 ga 54 stammer og median 0,72 m. 1000 ga 60 stammer og median 0,75 m. |
+| RANSAC terskel | 0.2 m | E2: 0,05 m ga 14 stammer, 0,10 m ga 45 og 0,20 m ga 54. Alle tre hadde median diameter under 0,80 m. |
 | RANSAC-score | inlier_count | Antall inliers, med gjennomsnittlig residual som tie-break. Frø = 42. |
 | Radius | 0.05–1.0 m | Stammediameter 0.1–2.0 m. Originalen brukte r < 2 m. |
 | Inliers / andel / RMS / vinkel | 6 / 0.4 / 0.15 m / 0.4 | Et godt sirkelsnitt skal ha nok punkter, lav feil og dekke flere retninger rundt senteret. |
@@ -39,67 +39,97 @@ Modus: `modified`.
 
 Kvalitetsscore, 0–1: 0.25 inlier-andel + 0.18 vinkeldekning + 0.12 RMS-score + 0.15 antall snitt (mettet ved 4) + 0.10 stabilt senter + 0.12 stabil radius + 0.08 kronebonus (tre-punkter med h > 4.0 m innen 2.0 m). De ti trærne er de med høyest score som samtidig ligger spredt i planet (startavstand 12 m, redusert hvis det ikke finnes ti så langt fra hverandre).
 
-Observert median inlier-andel: 1.000. Teoretisk iterasjonstall N: 1. Kjøretid for dette kjøret: 0.4 s.
+Observert median inlier-andel: 1.000. Teoretisk iterasjonstall N: 1. Kjøretid for dette kjøret: 0.9 s.
 
 ## Ti trær
 
 | ID | E (m) | N (m) | D (m) | D min | D max | Snitt | Bokshøyde (m) | z min | z max | h min | h max | Inlier | RMS (m) | Vinkel | Score | Punkter |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 569126.104 | 7034255.630 | 0.605 | 0.506 | 0.704 | 2 | 0.600 | 11.660 | 12.260 | 1.400 | 2.000 | 0.962 | 0.097 | 0.875 | 0.717 | 69 |
-| 1 | 569155.510 | 7034274.521 | 0.542 | 0.370 | 0.664 | 4 | 2.100 | 12.580 | 14.680 | 1.400 | 3.500 | 1.000 | 0.097 | 0.708 | 0.764 | 113 |
-| 13 | 569085.068 | 7034309.151 | 0.528 | 0.500 | 0.556 | 2 | 0.600 | 11.110 | 11.710 | 2.300 | 2.900 | 0.957 | 0.103 | 0.750 | 0.728 | 34 |
-| 14 | 569097.277 | 7034226.556 | 0.423 | 0.395 | 0.450 | 2 | 0.600 | 13.910 | 14.510 | 2.300 | 2.900 | 1.000 | 0.072 | 0.708 | 0.756 | 24 |
-| 17 | 569181.159 | 7034214.992 | 0.483 | 0.475 | 0.491 | 2 | 0.600 | 13.880 | 14.480 | 2.300 | 2.900 | 0.978 | 0.094 | 0.792 | 0.761 | 39 |
-| 32 | 569138.448 | 7034354.767 | 0.390 | 0.385 | 0.395 | 2 | 0.600 | 12.210 | 12.810 | 2.600 | 3.200 | 1.000 | 0.074 | 0.625 | 0.777 | 21 |
-| 53 | 569240.373 | 7034207.505 | 0.829 | 0.649 | 0.919 | 3 | 1.100 | 14.330 | 15.430 | 2.900 | 4.000 | 0.952 | 0.095 | 0.750 | 0.734 | 78 |
-| 67 | 569263.850 | 7034360.867 | 0.441 | 0.414 | 0.468 | 2 | 0.800 | 11.530 | 12.330 | 3.200 | 4.000 | 1.000 | 0.082 | 0.583 | 0.718 | 38 |
-| 72 | 569205.956 | 7034379.448 | 0.601 | 0.590 | 0.612 | 2 | 0.600 | 11.040 | 11.640 | 3.200 | 3.800 | 0.967 | 0.108 | 0.667 | 0.730 | 27 |
-| 77 | 569188.596 | 7034379.825 | 0.419 | 0.370 | 0.468 | 2 | 0.500 | 11.280 | 11.780 | 3.500 | 4.000 | 1.000 | 0.085 | 0.708 | 0.729 | 25 |
+| 1 | 569093.546 | 7034207.077 | 1.463 | 1.061 | 1.670 | 3 | 2.500 | 12.940 | 15.440 | 0.500 | 3.000 | 1.000 | 0.070 | 0.500 | 0.693 | 129 |
+| 8 | 569204.901 | 7034285.829 | 0.526 | 0.395 | 0.658 | 2 | 3.000 | 9.840 | 12.840 | 1.000 | 4.000 | 0.981 | 0.082 | 0.708 | 0.699 | 48 |
+| 15 | 569088.054 | 7034306.898 | 0.712 | 0.617 | 0.806 | 2 | 1.000 | 10.390 | 11.390 | 1.500 | 2.500 | 0.971 | 0.106 | 0.750 | 0.700 | 53 |
+| 16 | 569143.274 | 7034367.225 | 0.614 | 0.433 | 0.889 | 3 | 2.500 | 9.430 | 11.930 | 1.500 | 4.000 | 1.000 | 0.079 | 0.667 | 0.703 | 94 |
+| 17 | 569103.512 | 7034339.444 | 0.588 | 0.574 | 0.602 | 2 | 2.500 | 9.540 | 12.040 | 1.500 | 4.000 | 0.900 | 0.110 | 0.833 | 0.737 | 64 |
+| 18 | 569155.459 | 7034274.544 | 0.655 | 0.647 | 0.663 | 2 | 1.500 | 12.680 | 14.180 | 1.500 | 3.000 | 0.940 | 0.111 | 0.875 | 0.774 | 72 |
+| 22 | 569189.355 | 7034331.910 | 0.563 | 0.505 | 0.620 | 2 | 1.000 | 10.460 | 11.460 | 2.000 | 3.000 | 0.978 | 0.093 | 0.792 | 0.701 | 45 |
+| 38 | 569273.647 | 7034326.063 | 0.589 | 0.493 | 0.685 | 2 | 1.000 | 11.310 | 12.310 | 2.500 | 3.500 | 1.000 | 0.085 | 0.792 | 0.763 | 32 |
+| 46 | 569121.322 | 7034298.867 | 0.457 | 0.320 | 0.593 | 2 | 1.000 | 11.540 | 12.540 | 3.000 | 4.000 | 0.979 | 0.083 | 0.708 | 0.717 | 35 |
+| 52 | 569100.733 | 7034266.465 | 0.579 | 0.570 | 0.589 | 2 | 1.000 | 11.690 | 12.690 | 3.000 | 4.000 | 0.962 | 0.085 | 0.750 | 0.745 | 37 |
 
 
 Diameter er 2 ganger median radius over snittene. Min og max er 2 ganger minste og største godkjente radius. Bokshøyde er z_max − z_min for boksen. h er høyde over bakken.
 
 ## Alle godkjente stammer
 
-Antall: 83. Median diameter: 0.781 m. Gjennomsnittlig inlier-andel blant godkjente sirkler: 0.929.
+Antall: 60. Median diameter: 0.745 m. Gjennomsnittlig inlier-andel blant godkjente sirkler: 0.900.
 
 ## Eksperimenter
 
 | Forsøk | Parameter | Verdi | Stammer | Godkjent | Median D (m) | Inlier | Tid (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 | delta_h | 0.3 | 57 | 57 | 0.757 | 0.735 | 0.400 |
-| E1 | delta_h | 0.5 | 32 | 31 | 0.662 | 0.703 | 0.310 |
-| E1 | delta_h | 1.0 | 10 | 10 | 0.638 | 0.699 | 0.260 |
-| E2 | threshold_dis | 0.05 | 28 | 28 | 0.621 | 0.604 | 0.330 |
-| E2 | threshold_dis | 0.1 | 57 | 57 | 0.757 | 0.735 | 0.360 |
-| E2 | threshold_dis | 0.2 | 83 | 83 | 0.781 | 0.929 | 0.390 |
-| E3 | max_iter | 50 | 78 | 78 | 0.791 | 0.915 | 0.300 |
-| E3 | max_iter | 200 | 83 | 83 | 0.781 | 0.929 | 0.390 |
-| E3 | max_iter | 1000 | 84 | 84 | 0.808 | 0.938 | 0.830 |
-| E4 | eps | 0.15 | 21 | 16 | 0.400 | 0.997 | 0.180 |
-| E4 | eps | 0.3 | 83 | 83 | 0.781 | 0.929 | 0.390 |
-| E4 | eps | 0.5 | 69 | 69 | 0.916 | 0.885 | 0.370 |
-| E5 | mode | legacy | 0 | 0 | – | – | 0.020 |
-| E5 | mode | modified | 83 | 83 | 0.781 | 0.929 | 0.390 |
+| E1 | delta_h | 0.3 | 97 | 97 | 0.820 | 0.920 | 0.670 |
+| E1 | delta_h | 0.5 | 54 | 54 | 0.717 | 0.892 | 0.430 |
+| E1 | delta_h | 1.0 | 27 | 25 | 0.874 | 0.881 | 0.350 |
+| E2 | threshold_dis | 0.05 | 14 | 14 | 0.624 | 0.588 | 0.370 |
+| E2 | threshold_dis | 0.1 | 45 | 45 | 0.661 | 0.702 | 0.410 |
+| E2 | threshold_dis | 0.2 | 54 | 54 | 0.717 | 0.892 | 0.420 |
+| E3 | max_iter | 50 | 62 | 60 | 0.818 | 0.875 | 0.320 |
+| E3 | max_iter | 200 | 54 | 54 | 0.717 | 0.892 | 0.410 |
+| E3 | max_iter | 1000 | 60 | 60 | 0.745 | 0.900 | 0.900 |
+| E4 | eps | 0.15 | 42 | 30 | 0.394 | 0.983 | 0.610 |
+| E4 | eps | 0.3 | 60 | 60 | 0.745 | 0.900 | 0.900 |
+| E4 | eps | 0.5 | 36 | 36 | 0.964 | 0.874 | 0.800 |
+| E5 | mode | legacy | 0 | 0 | – | – | 0.070 |
+| E5 | mode | modified | 60 | 60 | 0.745 | 0.900 | 0.950 |
 
+
+## Klasse 8 mot klassene 1 og 8
+
+Sammenligningen under bruker samme kode og samme parametre: snittykkelse 0,3 m, RANSAC-terskel 0,20 m, 200 iterasjoner og DBSCAN eps 0,30 m. Den eneste forskjellen er inngangsklassen. `h_min` er 0,5 m i begge, så plen under 0,5 m er ute.
+
+| | Klasse 8 | Klasse 1 og 8 |
+| --- | --- | --- |
+| Godkjente stammer | 83 | 97 |
+| Median diameter | 0,781 m | 0,820 m |
+| Godkjente sirkler | 708 | 870 |
+| Høydeintervall for godkjente sirkler | 0,5–4,0 m | 0,5–4,0 m |
+| Godkjente sirkler med snitt under 2 m | 17 | 162 |
+
+Punkter per snitt under 2 m, samme snittkanter:
+
+| Snitt (m) | Klasse 8 | Klasse 1 og 8 |
+| --- | --- | --- |
+| 0,5–0,8 | 22 | 4964 |
+| 0,8–1,1 | 13 | 4274 |
+| 1,1–1,4 | 30 | 1618 |
+| 1,4–1,7 | 160 | 1869 |
+| 1,7–2,0 | 378 | 2045 |
+
+Klasse 8 har nesten ingen returer under 2 m, fordi klasse 1 er vegetasjonsbåndet 0–2 m fra oppgave 1. Med klasse 1 kommer de lave stamme- og buskreturene med. Søkevinduet er fortsatt 0,5–4,0 m, men det ligger nå en reell mengde sirkler under 2 m: 46 godkjente i 0,5–0,8 m, mot 1 da bare klasse 8 ble brukt.
+
+Median diameter ved 0,3 m snitt blir 0,82 m, like over grensen i valgregelen. Derfor er tabellene og figurene under kjørt med 0,5 m snitt og 1000 iterasjoner, ikke med 0,3 m. Det kjøret har 60 stammer og median diameter 0,745 m. Godkjente sirkler spenner fortsatt over h 0,5–4,0 m, og 124 av 690 ligger i snitt under 2 m. Punkter per snitt under 2 m er da 8285 (0,5–1,0 m), 3292 (1,0–1,5 m) og 3193 (1,5–2,0 m).
 
 ## Hva eksperimentene endret
 
-Utsnittet er E 569080–569280 og N 7034200–7034400, 200 m × 200 m, nord i flisen. Trepunktene ligger der i atskilte grupper. Under 1,5 m over bakken er det nesten ingen treff: 22 punkter i 0,50–0,80 m og 13 punkter i 0,80–1,10 m. Fra 2 m øker tettheten, og snittet 3,50–3,80 m har 6978 punkter. ALS treffer kronene. Sirklene blir derfor funnet i nedre del av krona, og bokshøyden blir høyden på de snittene som ble godkjent. For de ti trærne er den 0,5–2,1 m, ikke treets fulle høyde.
+Utsnittet er E 569080–569280 og N 7034200–7034400. Valgregelen er flest stammer med median diameter i intervallet 0,15–0,80 m. Hvert forsøk tar med seg vinneren fra forrige forsøk.
 
-Valgregelen mellom forsøkene var flest stammer med median diameter i intervallet 0,15–0,80 m.
+- E1, snittykkelse, med terskel 0,20 m og 200 iterasjoner: 0,3 m gir 97 stammer og median diameter 0,82 m. 0,5 m gir 54 stammer og 0,72 m. 1,0 m gir 25 stammer og 0,87 m. 0,3 m og 1,0 m faller utenfor diameterintervallet. 0,5 m ble beholdt.
+- E2, RANSAC-terskel, med snitt 0,5 m: 0,05 m gir 14 stammer og gjennomsnittlig inlier-andel 0,59. 0,10 m gir 45 stammer og 0,70. 0,20 m gir 54 stammer og 0,89. Alle tre har median diameter mellom 0,62 og 0,72 m, så regelen valgte 0,20 m. Terskelen er stor nok til at de fleste punktene i en liten klynge blir inliers. Radius, vinkeldekning og senterforskyvning gjør resten av silingen.
+- E3, iterasjoner, med snitt 0,5 m og terskel 0,20 m: 50 gir 60 stammer og median diameter 0,82 m. 200 gir 54 stammer og 0,72 m. 1000 gir 60 stammer og 0,75 m. 50 faller utenfor diameterintervallet. 1000 gir flere stammer enn 200 og er fortsatt under 0,80 m, så 1000 ble beholdt. Teoretisk iterasjonstall er cirka 35 når inlier-andelen er 0,5, og cirka 169 når den er 0,3 (p = 0,99 og tre punkter i hvert trekk). Når andelen blant godkjente sirkler er nær 1, sier formelen at ett trekk holder.
+- E4, DBSCAN eps, med de verdiene over: 0,15 m gir 30 stammer og median diameter 0,39 m. 0,30 m gir 60 stammer og 0,75 m. 0,50 m gir 36 stammer og 0,96 m. 0,30 m ble beholdt. Liten eps deler tverrsnittet. Stor eps slår sammen nabokroner til en for stor sirkel.
+- E5: legacy-kjøringen bruker rå z, punktkravene fra kurskoden (minst 200 punkter i klyngen, 500 inliers, 50 i de laveste snittene) og ett felles z-intervall. Den finner 0 stammer. Den endrede pipelinen finner 60. ALS-klyngene har titalls punkter.
 
-- E1, snittykkelse: 0,3 m gir 57 stammer og median diameter 0,76 m. 0,5 m gir 31 stammer og 0,66 m. 1,0 m gir 10 stammer og 0,64 m. Tynnere snitt gir flere høyder der samme stamme kan få en sirkel. 0,3 m ble beholdt.
-- E2, RANSAC-terskel: 0,05 m gir 28 stammer og gjennomsnittlig inlier-andel 0,60. 0,10 m gir 57 stammer og 0,73. 0,20 m gir 83 stammer og 0,93. Median diameter er fortsatt under 0,80 m, så regelen valgte 0,20 m. RMS ligger likevel rundt 0,1 m. Terskelen er stor nok til at de fleste punktene i en liten klynge blir inliers, og radius, vinkeldekning og senterforskyvning gjør silingen.
-- E3, iterasjoner: 50 gir 78 stammer, 200 gir 83, og 1000 gir 84. Ved 1000 iterasjoner er median diameter 0,81 m, like over grensen i valgregelen. 200 ble beholdt. Teoretisk iterasjonstall er cirka 35 når inlier-andelen er 0,5, og cirka 169 når den er 0,3 (p = 0,99 og tre punkter i hvert trekk). Når andelen blant godkjente sirkler er nær 1, sier formelen at ett trekk holder. 200 iterasjoner dekker de lavere andelene.
-- E4, DBSCAN eps: 0,15 m gir 16 stammer og median diameter 0,40 m. 0,30 m gir 83 stammer og 0,78 m. 0,50 m gir 69 stammer og 0,92 m, som er utenfor diameterintervallet. 0,30 m ble beholdt. Liten eps deler tverrsnittet. Stor eps slår sammen nabokroner til en for stor sirkel.
-- E5: legacy-kjøringen bruker rå z, punktkravene fra kurskoden (minst 200 punkter i klyngen, 500 inliers, 50 i de laveste snittene) og ett felles z-intervall. Den finner 0 stammer. Den endrede pipelinen finner 83. ALS-klyngene har titalls punkter.
+De ti trærne er de med høyest kvalitetsscore som samtidig ligger spredt i utsnittet. Startavstanden er 12 m. Diameteren er to ganger medianradiusen over snittene. Bokshøyden er høyden på de snittene som ble godkjent, ikke treets fulle høyde.
 
-De ti trærne er de med høyest kvalitetsscore som samtidig ligger spredt i utsnittet. Startavstanden er 12 m, og den senkes hvis det ikke finnes ti stammer så langt fra hverandre. Diameteren er to ganger medianradiusen over snittene. For de ti trærne ligger den mellom 0,39 m og 0,83 m. Flere har bare to snitt. Tre 1 har fire snitt og bokshøyde 2,1 m.
+## Hvorfor sirkelen til tre 1 ikke ligger på punktene
 
-Stolper kan fortsatt ligne en liten sirkel. En krone som bare er truffet i en bue, kan gi en sirkel som ligger litt ved siden av punktene. Gjerder skal falle ut på vinkeldekning og på kravet om at senteret ligger nær punktene. Tette kroner under 4 m kan bli med, fordi det er der punktskyen faktisk har målinger.
+Det gjelder fortsatt, og det er to ulike tre.
 
-Hele LAS-filen leses på noen sekunder. Selve stammefunnet på det cachede utsnittet tar under ett sekund. Eksperimentene E1–E5 tok til sammen noen sekunder.
+**Det gamle tre 1** står på E 569155,51, N 7034274,52. Med klasse 1 og 8 er det tre 18, fem centimeter unna, diameter 0,655 m. Figuren `figures/trees/tree_18.png` viser fortsatt punktene sør for sirkelen. De to godkjente snittene er h 1,5–2,0 m (radius 0,323 m, inlier-andel 0,94, senterforskyvning 0,15 m) og h 2,5–3,0 m (radius 0,331 m, inlier-andel 0,94, senterforskyvning 0,20 m). Tilpasningen treffer altså sine egne inliers.
+
+Plottet tegner ikke de inlierne. Det tegner én sirkel med median senter og median radius, og punktene er returene i boksen i et bånd rundt midten av stammens høydeintervall. For tre 18 er midten h = 2,25 m og båndet ±0,38 m, altså h 1,88–2,63 m. Det er mellom de to godkjente snittene. De ti punktene i båndet har median 0,42 m sør for sirkelsenteret, mens radiusen er 0,33 m, så de ligger utenfor sirkelen som blir tegnet. I det gamle kjøret var samme tre id 1, med fire snitt fra h 1,4 til 3,5 m og radier 0,185–0,332 m. Båndet rundt h = 2,45 m traff heller ikke de godkjente snittene. Inlier-andelen der var 0,96–1,00.
+
+**Det nye tre 1** er et annet tre, E 569093,55, N 7034207, diameter 1,46 m. Der stemmer heller ikke den tegnede sirkelen med punktene, og årsaken er selve tilpasningen. Tre snitt har radius 0,835 m, 0,732 m og 0,530 m. Alle klyngepunktene ligger innenfor RANSAC-terskelen 0,20 m (inlier-andel 1,00), men de dekker bare halve omkretsen (vinkeldekning 0,50–0,58) og senteret ligger 0,38–0,71 m fra punktene. Filteret slipper gjennom vinkeldekning ned til 0,40 og senterforskyvning opp til 1,5 m, så en ensidig bue kan bli en stor sirkel med tomt senter. Figuren tegner medianen av de tre radiene, 0,73 m, så inlierne fra det minste og det største snittet kan ikke alle ligge på den ene sirkelen.
 
 
 ## Kjente feil

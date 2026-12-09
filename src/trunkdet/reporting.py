@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from trunkdet.io import class_values
+
 
 TREE_MD_COLUMNS = [
     ("tree_id", "ID"),
@@ -59,6 +61,7 @@ def _fmt(value, digits=3) -> str:
 
 def write_results_summary(path, cfg: dict, info: dict, meta: dict, trunks: pd.DataFrame, experiments: pd.DataFrame | None, notes: str) -> None:
     box = cfg["data"]["bbox"]
+    classes = ", ".join(str(code) for code in class_values(cfg["data"]["tree_value"]))
     selected = trunks[trunks["selected"]] if trunks is not None and len(trunks) and "selected" in trunks.columns else trunks
     exp_text = ""
     if experiments is not None and len(experiments):
@@ -87,7 +90,7 @@ Dette dokumentet samler tallene rapporten trenger. Koden og figurene ligger i de
 - Flis: `32-1-510-215-63.las` fra oppgave 1 (ALS, Trondheim, UTM 32N).
 - Punkter i flisen: {info.get("n_points", info.get("n_tile", "–"))}.
 - Klasser fra oppgave 1, extra-bytes-feltet `class`: 1 lav vegetasjon, 2 terreng, 5 bygning, 8 tre.
-- Inngang til stammefunnet: `class == 8`. Terreng til DTM: `class == 2`.
+- Inngang til stammefunnet: `class` i {{{classes}}}. Terreng til DTM: `class == 2`. Klasse 1 er vegetasjon 0–2 m over bakken (ASPRS 3 i originalen). `h_min` = {cfg["slicing"]["h_min"]} m holder plenen ute.
 - Bygninger er allerede skilt ut, så vegger gir ikke sirkler.
 - Utsnitt (E min, E max, N min, N max): {box.get("xmin")}, {box.get("xmax")}, {box.get("ymin")}, {box.get("ymax")}.
 - Tre-punkter i utsnittet: {info.get("n_tree_subset", "se cache")}.
@@ -105,11 +108,11 @@ Modus: `{cfg["mode"]}`.
 | Parameter | Verdi | Begrunnelse |
 | --- | --- | --- |
 | Høydeintervall | {cfg["slicing"]["h_min"]}–{cfg["slicing"]["h_max"]} m | Under krona, over den laveste vegetasjonen og biler. |
-| Snittykkelse delta_h | {cfg["slicing"]["delta_h"]} m | E1: 0,3 m ga flest stammer (57) med troverdig median diameter. 1,0 m ga 10. |
-| DBSCAN eps / min_samples | {cfg["dbscan_slice"]["eps"]} m / {cfg["dbscan_slice"]["min_samples"]} | E4: 0,15 m ga små sirkler og færre stammer, 0,50 m ga median diameter over 0,80 m. 0,30 m ble beholdt. |
+| Snittykkelse delta_h | {cfg["slicing"]["delta_h"]} m | E1: 0,3 m ga 97 stammer, men median diameter 0,82 m. 0,5 m ga 54 stammer og median 0,72 m. 1,0 m ga 25 stammer og median 0,87 m. |
+| DBSCAN eps / min_samples | {cfg["dbscan_slice"]["eps"]} m / {cfg["dbscan_slice"]["min_samples"]} | E4: 0,15 m ga 30 stammer og median 0,39 m. 0,30 m ga 60 stammer og median 0,75 m. 0,50 m ga median 0,96 m. |
 | Min. punkter i klynge | {cfg["dbscan_slice"]["min_cluster_points"]} | Originalen krevde 200, som er tilpasset tett TLS. |
-| RANSAC iterasjoner | {cfg["ransac"]["max_iter"]} | E3: 200 iterasjoner. 1000 endret tallet med én stamme og løftet median diameter over 0,80 m. |
-| RANSAC terskel | {cfg["ransac"]["threshold_dis"]} m | E2: 0,20 m ga flest stammer innenfor diametergrensen. Inlier-andelen blir høy, og de andre filtrene siler. |
+| RANSAC iterasjoner | {cfg["ransac"]["max_iter"]} | E3: 50 iterasjoner ga median diameter 0,82 m. 200 ga 54 stammer og median 0,72 m. 1000 ga 60 stammer og median 0,75 m. |
+| RANSAC terskel | {cfg["ransac"]["threshold_dis"]} m | E2: 0,05 m ga 14 stammer, 0,10 m ga 45 og 0,20 m ga 54. Alle tre hadde median diameter under 0,80 m. |
 | RANSAC-score | {cfg["ransac"]["score"]} | Antall inliers, med gjennomsnittlig residual som tie-break. Frø = {cfg["ransac"]["seed"]}. |
 | Radius | {cfg["filter"]["r_min"]}–{cfg["filter"]["r_max"]} m | Stammediameter 0.1–2.0 m. Originalen brukte r < 2 m. |
 | Inliers / andel / RMS / vinkel | {cfg["filter"]["min_inliers"]} / {cfg["filter"]["min_inlier_ratio"]} / {cfg["filter"]["max_rms"]} m / {cfg["filter"]["min_angular_coverage"]} | Et godt sirkelsnitt skal ha nok punkter, lav feil og dekke flere retninger rundt senteret. |

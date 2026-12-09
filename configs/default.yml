@@ -5,7 +5,7 @@ mode: modified
 data:
   las_path: data/32-1-510-215-63.las
   tree_field: class
-  tree_value: 8
+  tree_value: [1, 8]
   ground_field: class
   ground_value: 2
   cache_path: data/subset.npz
@@ -23,7 +23,7 @@ slicing:
   use_height_above_ground: true
   h_min: 0.5
   h_max: 4.0
-  delta_h: 0.3
+  delta_h: 0.5
   tree_max_height: 20
   slice_num: 30
   max_slice_index: null
@@ -34,7 +34,7 @@ dbscan_slice:
   min_cluster_points: 8
 
 ransac:
-  max_iter: 200
+  max_iter: 1000
   threshold_dis: 0.20
   seed: 42
   score: inlier_count

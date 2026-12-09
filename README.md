@@ -23,7 +23,7 @@ Labels from Assignment 1 are stored in the extra-bytes field `class`:
 | 5     | building       |
 | 8     | tree           |
 
-Trees (`class == 8`) are the points that are searched. Terrain (`class == 2`) builds a 1 m minimum-z DTM. Height above ground is `h = z - DTM(x, y)`. Empty DTM cells take the elevation of the nearest filled cell. Buildings are already removed, so walls are not offered to the circle fit.
+The search uses `class` 1 and `class` 8. Class 1 is the 0–2 m vegetation band from Assignment 1 (ASPRS class 3), which is where the lower trunk returns sit. Class 8 is the taller vegetation. Terrain (`class == 2`) builds a 1 m minimum-z DTM. Height above ground is `h = z - DTM(x, y)`. Slices start at `h_min` = 0.5 m, so lawn returns in class 1 are left out. Empty DTM cells take the elevation of the nearest filled cell. Buildings are already removed, so walls are not offered to the circle fit.
 
 The search runs on a subset of about 200 m. The bounding box is `data.bbox` in `configs/default.yml`. `python main.py --choose-subset` writes `figures/02b_tile_locator.png` and prints candidate windows.
 
@@ -93,7 +93,7 @@ Legacy mode slices raw z, keeps the lower slices only, requires the original poi
 
 ## Results on the Assignment 1 tile
 
-Subset E 569080–569280, N 7034200–7034400. Final parameters from experiments E1–E4: slice thickness 0.3 m, RANSAC threshold 0.20 m, 200 iterations, DBSCAN eps 0.30 m. That run keeps 83 trunks. Ten of them are reported in `results/trees_10.csv`, with diameters from about 0.39 m to 0.83 m. The legacy point-count thresholds find no trunks in this airborne cloud. Numbers, the parameter discussion and the figure list are in `results/results_summary.md`.
+Subset E 569080–569280, N 7034200–7034400. The search uses class 1 and class 8. Final parameters from experiments E1–E4: slice thickness 0.5 m, RANSAC threshold 0.20 m, 1000 iterations, DBSCAN eps 0.30 m. That run keeps 60 trunks. Ten of them are reported in `results/trees_10.csv`. The legacy point-count thresholds find no trunks in this airborne cloud. Numbers, the class 8 versus class 1+8 comparison, and the figure list are in `results/results_summary.md`.
 
 ## Credits
 

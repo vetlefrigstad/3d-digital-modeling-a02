@@ -2,7 +2,9 @@ mode: modified
 data:
   las_path: data/32-1-510-215-63.las
   tree_field: class
-  tree_value: 8
+  tree_value:
+  - 1
+  - 8
   ground_field: class
   ground_value: 2
   cache_path: data/subset.npz
@@ -28,7 +30,7 @@ dbscan_slice:
   min_cluster_points: 8
 ransac:
   max_iter: 200
-  threshold_dis: 0.1
+  threshold_dis: 0.2
   seed: 42
   score: inlier_count
   refine_least_squares: true

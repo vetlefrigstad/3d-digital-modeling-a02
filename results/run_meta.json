@@ -1,15 +1,15 @@
 {
-  "runtime_s": 0.42445829196367413,
-  "n_circles": 980,
-  "n_circles_kept": 708,
-  "n_trunks_raw": 83,
-  "n_trunks": 83,
-  "n_pass": 83,
+  "runtime_s": 0.9034972499939613,
+  "n_circles": 999,
+  "n_circles_kept": 690,
+  "n_trunks_raw": 60,
+  "n_trunks": 60,
+  "n_pass": 60,
   "median_inlier_ratio": 1.0,
-  "mean_inlier_ratio": 0.9286012652890815,
-  "median_diameter_m": 0.7805190765008186,
-  "mean_diameter_m": 0.8108975380749232,
+  "mean_inlier_ratio": 0.8997442826536085,
+  "median_diameter_m": 0.7450881906955193,
+  "mean_diameter_m": 0.8415531376647466,
   "theoretical_iterations": 1.0,
-  "n_slices_used": 12,
-  "n_tree_subset": 416674
+  "n_slices_used": 7,
+  "n_tree_subset": 515103
 }
