@@ -1,0 +1,23 @@
+.mplconfig/
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+
+# Point clouds and local caches. Do not commit survey data.
+data/
+*.las
+*.laz
+*.pcd
+*.bin
+*.ply
+*.npz
+
+# Agent brief and bulky intermediate tables
+A02_coding_agent_brief.md
+results/intermediate/
+results/trunks_for_cloudcompare.csv
+results/trunk_points.csv
+results/figure_inputs.npz
+results/circles.csv

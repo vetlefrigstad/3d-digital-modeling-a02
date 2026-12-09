@@ -1,0 +1,15 @@
+{
+  "runtime_s": 0.42445829196367413,
+  "n_circles": 980,
+  "n_circles_kept": 708,
+  "n_trunks_raw": 83,
+  "n_trunks": 83,
+  "n_pass": 83,
+  "median_inlier_ratio": 1.0,
+  "mean_inlier_ratio": 0.9286012652890815,
+  "median_diameter_m": 0.7805190765008186,
+  "mean_diameter_m": 0.8108975380749232,
+  "theoretical_iterations": 1.0,
+  "n_slices_used": 12,
+  "n_tree_subset": 416674
+}
