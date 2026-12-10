@@ -22,7 +22,7 @@ from trunkdet.pipeline import run_detection  # noqa: E402
 from trunkdet.reporting import write_results_summary  # noqa: E402
 
 
-def export_trunk_las(path: Path, points) -> None:
+def export_trunk_las(path: Path, points, write_csv: bool = True) -> None:
     import laspy
     import numpy as np
 
@@ -43,8 +43,21 @@ def export_trunk_las(path: Path, points) -> None:
     las.add_extra_dim(laspy.ExtraBytesParams(name="trunk_id", type=np.int32))
     las["trunk_id"] = points.trunk_id.to_numpy().astype(np.int32)
     las.write(str(path))
-    points.to_csv(path.with_suffix(".csv"), index=False)
+    if write_csv:
+        points.to_csv(path.with_suffix(".csv"), index=False)
     logging.getLogger(__name__).info("Wrote %s (%d points)", path, len(points))
+
+
+def export_individual_trunks(directory: Path, points) -> None:
+    """One LAS file per accepted trunk. The combined export is unchanged."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    for old in directory.glob("trunk_*.las"):
+        old.unlink()
+    if points is None or points.empty:
+        return
+    for trunk_id, group in points.groupby("trunk_id"):
+        export_trunk_las(directory / f"trunk_{int(trunk_id)}.las", group, write_csv=False)
 
 
 def save_figure_inputs(cloud, result: dict, results_dir: Path) -> None:
@@ -149,6 +162,7 @@ def main() -> None:
     save_figure_inputs(cloud, result, results_dir)
     write_all_figures(cloud, result, cfg, figures_dir)
     export_trunk_las(resolve(cfg["output"]["trunk_las"]), result["points"])
+    export_individual_trunks(results_dir / "trunks", result["points"])
     experiments_path = results_dir / "experiments_summary.csv"
     experiments = None
     if experiments_path.is_file():

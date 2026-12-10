@@ -35,13 +35,28 @@ def quality_score(parts: dict, rms_ref: float = 0.15) -> float:
     )
 
 
-def select_spread(trunks: pd.DataFrame, top_n: int, min_separation_m: float) -> pd.DataFrame:
-    """Mark up to `top_n` trunks, preferring a high score and a minimum spacing."""
+def select_spread(
+    trunks: pd.DataFrame,
+    top_n: int,
+    min_separation_m: float,
+    max_diameter_m: float | None = None,
+    min_angular_coverage: float | None = None,
+) -> pd.DataFrame:
+    """Mark up to `top_n` trunks, preferring a high score and a minimum spacing.
+
+    Diameter and angular-coverage limits are applied first and are not relaxed
+    when fewer than `top_n` trunks remain.
+    """
     trunks = trunks.copy()
     trunks["selected"] = False
     if trunks.empty or top_n <= 0:
         return trunks
-    work = trunks.sort_values(["quality_score", "n_points"], ascending=[False, False])
+    eligible = pd.Series(True, index=trunks.index)
+    if max_diameter_m is not None:
+        eligible &= trunks["diameter_m"] <= float(max_diameter_m)
+    if min_angular_coverage is not None:
+        eligible &= trunks["angular_coverage"] >= float(min_angular_coverage)
+    work = trunks.loc[eligible].sort_values(["quality_score", "n_points"], ascending=[False, False])
     sep = float(min_separation_m)
     chosen: list = []
     while sep >= 2.0:

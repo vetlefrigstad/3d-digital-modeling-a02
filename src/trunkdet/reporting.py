@@ -108,11 +108,11 @@ Modus: `{cfg["mode"]}`.
 | Parameter | Verdi | Begrunnelse |
 | --- | --- | --- |
 | Høydeintervall | {cfg["slicing"]["h_min"]}–{cfg["slicing"]["h_max"]} m | Under krona, over den laveste vegetasjonen og biler. |
-| Snittykkelse delta_h | {cfg["slicing"]["delta_h"]} m | E1: 0,3 m ga 97 stammer, men median diameter 0,82 m. 0,5 m ga 54 stammer og median 0,72 m. 1,0 m ga 25 stammer og median 0,87 m. |
-| DBSCAN eps / min_samples | {cfg["dbscan_slice"]["eps"]} m / {cfg["dbscan_slice"]["min_samples"]} | E4: 0,15 m ga 30 stammer og median 0,39 m. 0,30 m ga 60 stammer og median 0,75 m. 0,50 m ga median 0,96 m. |
+| Snittykkelse delta_h | {cfg["slicing"]["delta_h"]} m | E1, minst 3 snitt: 0,3 m ga 21 stammer og median 0,82 m. 0,5 m ga 8 og median 1,28 m. 1,0 m ga 2 og median 1,13 m. Ingen lå i 0,15–0,80 m, så 0,3 m ble beholdt. |
+| DBSCAN eps / min_samples | {cfg["dbscan_slice"]["eps"]} m / {cfg["dbscan_slice"]["min_samples"]} | E4: 0,15 m ga 0 stammer. 0,30 m ga 10 stammer og median 0,66 m. 0,50 m ga median 1,12 m. |
 | Min. punkter i klynge | {cfg["dbscan_slice"]["min_cluster_points"]} | Originalen krevde 200, som er tilpasset tett TLS. |
-| RANSAC iterasjoner | {cfg["ransac"]["max_iter"]} | E3: 50 iterasjoner ga median diameter 0,82 m. 200 ga 54 stammer og median 0,72 m. 1000 ga 60 stammer og median 0,75 m. |
-| RANSAC terskel | {cfg["ransac"]["threshold_dis"]} m | E2: 0,05 m ga 14 stammer, 0,10 m ga 45 og 0,20 m ga 54. Alle tre hadde median diameter under 0,80 m. |
+| RANSAC iterasjoner | {cfg["ransac"]["max_iter"]} | E3: 50 og 200 ga begge 10 stammer. 50 ligger nærmere diameter 0,35 m (0,66 mot 0,73). 1000 ga 9 stammer. |
+| RANSAC terskel | {cfg["ransac"]["threshold_dis"]} m | E2: 0,05 m ga 6 stammer, 0,10 m ga 9 med median 0,61 m. 0,20 m ga 21, men median 0,82 m. |
 | RANSAC-score | {cfg["ransac"]["score"]} | Antall inliers, med gjennomsnittlig residual som tie-break. Frø = {cfg["ransac"]["seed"]}. |
 | Radius | {cfg["filter"]["r_min"]}–{cfg["filter"]["r_max"]} m | Stammediameter 0.1–2.0 m. Originalen brukte r < 2 m. |
 | Inliers / andel / RMS / vinkel | {cfg["filter"]["min_inliers"]} / {cfg["filter"]["min_inlier_ratio"]} / {cfg["filter"]["max_rms"]} m / {cfg["filter"]["min_angular_coverage"]} | Et godt sirkelsnitt skal ha nok punkter, lav feil og dekke flere retninger rundt senteret. |
@@ -121,6 +121,8 @@ Modus: `{cfg["mode"]}`.
 | Boks | margin {cfg["bbox"]["margin_xy"]} m, z-modus `{cfg["bbox"]["z_mode"]}` | Hver stamme får sitt eget høydeintervall. Punktene hentes fra treskyen, ikke fra RANSAC-inliers. |
 
 Kvalitetsscore, 0–1: 0.25 inlier-andel + 0.18 vinkeldekning + 0.12 RMS-score + 0.15 antall snitt (mettet ved 4) + 0.10 stabilt senter + 0.12 stabil radius + 0.08 kronebonus (tre-punkter med h > {cfg["crown"]["h_min"]} m innen {cfg["crown"]["radius_m"]} m). De ti trærne er de med høyest score som samtidig ligger spredt i planet (startavstand {cfg["selection"]["min_separation_m"]} m, redusert hvis det ikke finnes ti så langt fra hverandre).
+
+Plausibility rule for the ten report trees; detection itself is unchanged. I tillegg til rangeringen over tas bare stammer med median diameter ≤ {cfg["selection"]["max_diameter_m"]} m og vinkeldekning ≥ {cfg["selection"]["min_angular_coverage"]}. Regelen slakkes ikke hvis færre enn {cfg["selection"]["top_n"]} stammer består. Valgt: {0 if selected is None else len(selected)} av {cfg["selection"]["top_n"]}.
 
 Observert median inlier-andel: {_fmt(meta.get("median_inlier_ratio"))}. Teoretisk iterasjonstall N: {_fmt(meta.get("theoretical_iterations"), 0)}. Kjøretid for dette kjøret: {_fmt(meta.get("runtime_s"), 1)} s.
 
