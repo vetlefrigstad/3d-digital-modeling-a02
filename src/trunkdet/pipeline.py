@@ -123,29 +123,13 @@ def run_detection(cloud, cfg: dict) -> dict:
         trunks,
         top_n,
         float(selection["min_separation_m"]),
-        max_diameter_m=float(selection["max_diameter_m"]),
-        min_angular_coverage=float(selection["min_angular_coverage"]),
     )
-    n_selected = int(trunks["selected"].sum()) if len(trunks) else 0
     if len(trunks):
-        n_eligible = int(
-            (
-                (trunks["diameter_m"] <= float(selection["max_diameter_m"]))
-                & (trunks["angular_coverage"] >= float(selection["min_angular_coverage"]))
-            ).sum()
+        trunks["plausible"] = (trunks["diameter_m"] <= float(selection["max_diameter_m"])) & (
+            trunks["angular_coverage"] >= float(selection["min_angular_coverage"])
         )
     else:
-        n_eligible = 0
-    if n_eligible < top_n:
-        log.info(
-            "Plausibility rule for the ten report trees; detection itself is unchanged. "
-            "%d trunks passed diameter <= %.2f m and angular coverage >= %.2f; selected %d of %d.",
-            n_eligible,
-            float(selection["max_diameter_m"]),
-            float(selection["min_angular_coverage"]),
-            n_selected,
-            top_n,
-        )
+        trunks["plausible"] = pd.Series(dtype=bool)
     kept_ratio = circles.loc[circles["kept"], "inlier_ratio"] if not circles.empty else pd.Series(dtype=float)
     median_w = float(kept_ratio.median()) if len(kept_ratio) else float("nan")
     if np.isfinite(median_w):

@@ -380,7 +380,7 @@ def plot_trees_10(trunks: pd.DataFrame, points: pd.DataFrame, directory: Path) -
         ax.set_title("No trees selected")
         _save(fig, directory / "06_trees_10.png")
         return
-    selected = selected.sort_values("tree_id")
+    selected = selected.sort_values(["quality_score", "tree_id"], ascending=[False, True])
     n = len(selected)
     fig, axes = plt.subplots(n, 2, figsize=(8.4, max(2.3 * n, 3)), constrained_layout=True)
     if n == 1:

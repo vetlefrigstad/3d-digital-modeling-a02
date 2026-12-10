@@ -27,6 +27,7 @@ TREE_MD_COLUMNS = [
     ("rms", "RMS (m)"),
     ("angular_coverage", "Vinkel"),
     ("quality_score", "Score"),
+    ("plausible", "Plausible"),
     ("n_points", "Punkter"),
 ]
 
@@ -43,7 +44,9 @@ def _md_table(frame: pd.DataFrame, columns) -> str:
         cells = []
         for key, _label in columns:
             value = row[key]
-            if isinstance(value, (float, np.floating)):
+            if isinstance(value, (bool, np.bool_)):
+                cells.append("true" if bool(value) else "false")
+            elif isinstance(value, (float, np.floating)):
                 cells.append("–" if not np.isfinite(value) else f"{float(value):.3f}")
             else:
                 cells.append(str(int(value) if isinstance(value, (int, np.integer)) else value))
@@ -122,7 +125,7 @@ Modus: `{cfg["mode"]}`.
 
 Kvalitetsscore, 0–1: 0.25 inlier-andel + 0.18 vinkeldekning + 0.12 RMS-score + 0.15 antall snitt (mettet ved 4) + 0.10 stabilt senter + 0.12 stabil radius + 0.08 kronebonus (tre-punkter med h > {cfg["crown"]["h_min"]} m innen {cfg["crown"]["radius_m"]} m). De ti trærne er de med høyest score som samtidig ligger spredt i planet (startavstand {cfg["selection"]["min_separation_m"]} m, redusert hvis det ikke finnes ti så langt fra hverandre).
 
-Plausibility rule for the ten report trees; detection itself is unchanged. I tillegg til rangeringen over tas bare stammer med median diameter ≤ {cfg["selection"]["max_diameter_m"]} m og vinkeldekning ≥ {cfg["selection"]["min_angular_coverage"]}. Regelen slakkes ikke hvis færre enn {cfg["selection"]["top_n"]} stammer består. Valgt: {0 if selected is None else len(selected)} av {cfg["selection"]["top_n"]}.
+`plausible` er et flagg, ikke et utvalg. Det er true når median diameter er ≤ {cfg["selection"]["max_diameter_m"]} m og vinkeldekning er ≥ {cfg["selection"]["min_angular_coverage"]}. Alle stammer med minst {cfg["merge"]["min_slices"]} snitt rapporteres, rangert etter score. Deteksjonen er uendret.
 
 Observert median inlier-andel: {_fmt(meta.get("median_inlier_ratio"))}. Teoretisk iterasjonstall N: {_fmt(meta.get("theoretical_iterations"), 0)}. Kjøretid for dette kjøret: {_fmt(meta.get("runtime_s"), 1)} s.
 

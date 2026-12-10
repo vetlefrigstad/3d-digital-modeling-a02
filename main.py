@@ -99,6 +99,8 @@ def save_tables(result: dict, results_dir: Path) -> None:
     selected = result["trunks"]
     if len(selected) and "selected" in selected.columns:
         selected = selected[selected["selected"]]
+    if len(selected) and "quality_score" in selected.columns:
+        selected = selected.sort_values(["quality_score", "n_points"], ascending=[False, False])
     selected.to_csv(results_dir / "trees_10.csv", index=False)
     meta_path = results_dir / "run_meta.json"
     meta = {key: _jsonable(value) for key, value in result["meta"].items()}

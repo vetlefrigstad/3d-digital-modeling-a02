@@ -79,7 +79,7 @@ The quality score used to pick the ten trees is
 
 `0.25·inlier ratio + 0.18·angular coverage + 0.12·RMS score + 0.15·slice count + 0.10·centre stability + 0.12·radius stability + 0.08·crown bonus`.
 
-The ten trees are a high-score subset that is also spread across the area. Plausibility rule for the ten report trees; detection itself is unchanged. On top of that ranking, a trunk is reported only when its median diameter is at most 1.0 m and its angular coverage is at least 0.6. If fewer than ten trunks pass, the run reports that count and does not relax the rule.
+The ten report trees are every trunk found in at least three slices, ranked by this score. `plausible` in `results/trees_10.csv` is a flag, not a filter: it is true when the median diameter is at most 1.0 m and the angular coverage is at least 0.6. Detection itself is unchanged.
 
 Experiments, all on the same subset:
 
